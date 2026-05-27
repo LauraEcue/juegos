@@ -1,26 +1,55 @@
 import random
+import tkinter as tk
+from tkinter import messagebox, simpledialog
 
 def jugar():
-    # El ordenador elige un número entre 1 y 100
-    numero_secreto = random.randint(1, 100)
-    intentos = 0
-    adivinado = False
+    # Ocultar la ventana principal en blanco de tkinter
+    root = tk.Tk()
+    root.withdraw()
 
-    print("¡Bienvenido al juego de Adivina el Número!")
-    print("He pensado un número entre 1 y 100. ¿Puedes adivinarlo?")
+    # Mensaje de bienvenida flotante (solo se muestra al abrir el programa)
+    messagebox.showinfo("¡Bienvenido!", "¡Bienvenido al juego de Adivina el Número!\nHe pensado un número entre 1 y 100. ¿Puedes adivinarlo?")
 
-    # El bucle seguirá funcionando mientras el usuario no acierte
-    while not adivinado:
-        intento_usuario = int(input("Introduce tu número: "))
-        intentos += 1
+    jugando = True
 
-        if intento_usuario < numero_secreto:
-            print("Demasiado bajo. Intenta otra vez.")
-        elif intento_usuario > numero_secreto:
-            print("Demasiado alto. Intenta otra vez.")
-        else:
-            adivinado = True
-            print(f"¡Felicidades! Has adivinado el número {numero_secreto} en {intentos} intentos.")
+    # Este bucle controla si el jugador quiere seguir jugando partidas (Revanchas)
+    while jugando:
+        # El ordenador elige un nuevo número secreto para esta partida
+        numero_secreto = random.randint(1, 100)
+        intentos = 0
+        adivinando = False
+
+        # Este bucle controla la partida actual
+        while not adivinando:
+            intento_usuario = simpledialog.askinteger("Tu Turno", "Introduce tu número:")
+            
+            # Si el usuario cierra la ventana o pulsa "Cancelar"
+            if intento_usuario is None:
+                messagebox.showwarning("Juego Cancelado", "Has salido del juego.")
+                jugando = False
+                break
+                
+            intentos += 1
+
+            if intento_usuario < numero_secreto:
+                messagebox.showinfo("Pista", "Demasiado bajo. Intenta otra vez.")
+            elif intento_usuario > numero_secreto:
+                messagebox.showinfo("Pista", "Demasiado alto. Intenta otra vez.")
+            else:
+                adivinando = True
+                messagebox.showinfo("¡Ganaste!", f"¡Felicidades! Has adivinado el número {numero_secreto} en {intentos} intentos.")
+        
+        # Si el usuario canceló la partida a mitad, no le ofrecemos revancha
+        if intento_usuario is None:
+            break
+
+        # --- AQUÍ SE GESTIONA LA REVANCHA ---
+        # askyesno devuelve True si pulsa "Sí" y False si pulsa "No"
+        revancha = messagebox.askyesno("¿Revancha?", "¿Quieres jugar otra vez?")
+        
+        if not revancha:
+            jugando = False
+            messagebox.showinfo("Fin del juego", "¡Gracias por jugar! Hasta la próxima.")
 
 if __name__ == "__main__":
     jugar()
