@@ -1,0 +1,59 @@
+import random
+import tkinter as tk
+from tkinter import messagebox, simpledialog
+
+def jugar():
+    # Ocultar la ventana principal de tkinter
+    root = tk.Tk()
+    root.withdraw()
+
+    opciones = ["piedra", "papel", "tijera"]
+    jugando = True
+
+    messagebox.showinfo("¡Bienvenido!", "¡Bienvenido a Piedra 🪨, Papel 📋 o Tijera✂️ ")
+
+    while jugando:
+        # El ordenador elige su opción al azar
+        opcion_ordenador = random.choice(opciones)
+        
+        # Pedir la opción al usuario y pasarla a minúsculas para evitar errores
+        eleccion_usuario = simpledialog.askstring(
+            "Tu Turno", 
+            "Escribe una opción (Piedra, Papel o Tijera):"
+        )
+
+        # Si el usuario cierra la ventana o pulsa Cancelar
+        if eleccion_usuario is None:
+            messagebox.showwarning("Juego Cancelado", "Has salido del juego.")
+            break
+
+        eleccion_usuario = eleccion_usuario.lower().strip()
+
+        # Validar que el usuario haya escrito una opción válida
+        if eleccion_usuario not in opciones:
+            messagebox.showerror("Error", "Opción no válida. Debes escribir Piedra, Papel o Tijera.")
+            continue  # Vuelve a empezar el bucle sin contar esta ronda
+
+        # Mostrar qué eligió cada uno
+        resultado_elecciones = f"Tú elegiste: {eleccion_usuario.capitalize()}\nEl ordenador eligió: {opcion_ordenador.capitalize()}\n\n"
+
+        # Determinar el ganador
+        if eleccion_usuario == opcion_ordenador:
+            messagebox.showinfo("Resultado", resultado_elecciones + "¡Es un empate! 🤝")
+        
+        elif (eleccion_usuario == "piedra" and opcion_ordenador == "tijera") or \
+             (eleccion_usuario == "papel" and opcion_ordenador == "piedra") or \
+             (eleccion_usuario == "tijera" and opcion_ordenador == "papel"):
+            messagebox.showinfo("Resultado", resultado_elecciones + "¡Ganaste! 🎉🥳")
+            
+        else:
+            messagebox.showinfo("Resultado", resultado_elecciones + "¡Perdiste! 😢")
+
+        # Preguntar por la revancha
+        revancha = messagebox.askyesno("¿Revancha?", "¿Quieres jugar otra vez?")
+        if not revancha:
+            jugando = False
+            messagebox.showinfo("Fin del juego", "¡Gracias por jugar! Hasta la próxima.")
+
+if __name__ == "__main__":
+    jugar()
